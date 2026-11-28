@@ -33,6 +33,15 @@ test("localized pages render on the server and link to their translations", asyn
   }
 });
 
+test("localized pages expose the site's theme color", async () => {
+  for (const locale of ["zh", "en"]) {
+    for (const path of ["", "/docs"]) {
+      const html = await (await fetch(`${base}/${locale}${path}`)).text();
+      assert.ok(html.includes('<meta name="theme-color" content="#ffffff"/>'));
+    }
+  }
+});
+
 test("page titles and footer use the Chinese organization name in both languages", async () => {
   for (const [locale, titles] of [
     ["zh", [["", "道岔 DNS | updns"], ["/docs", "完整指南 | 道岔 DNS"], ["/docs/guide", "完整指南 | 道岔 DNS"], ["/blog", "博客 | 道岔 DNS"], ["/support", "技术支持 | 道岔 DNS"]]],
