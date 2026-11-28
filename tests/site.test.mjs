@@ -1,0 +1,166 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { after, before, test } from "node:test";
+import next from "next";
+
+const app = next({ dev: false });
+let server;
+let base;
+
+before(async () => {
+  await app.prepare();
+  server = createServer(app.getRequestHandler());
+  await new Promise(resolve => server.listen(0, "127.0.0.1", resolve));
+  base = `http://127.0.0.1:${server.address().port}`;
+});
+
+after(async () => {
+  if (server) await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+  await app.close();
+});
+
+test("localized pages render on the server and link to their translations", async () => {
+  for (const [locale, lang, heading, alternate] of [
+    ["zh", "zh-CN", "让 DNS 解析", "/en"],
+    ["en", "en", "More flexible control", "/zh"]
+  ]) {
+    const response = await fetch(`${base}/${locale}`);
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(html, new RegExp(`<html lang="${lang}"`));
+    assert.match(html, new RegExp(`<h1[^>]*>${heading}`));
+    assert.ok(html.includes(`href="${alternate}"`));
+  }
+});
+
+test("the header exposes a single language selector outside mobile navigation", async () => {
+  for (const [locale, other] of [["zh", "en"], ["en", "zh"]]) {
+    const html = await (await fetch(`${base}/${locale}/blog/understanding-updns-status`)).text();
+    const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+    assert.equal((header.match(/class="language-switch"/g) ?? []).length, 1);
+    assert.match(header, new RegExp(`href="/${other}/blog/understanding-updns-status"`));
+    const mobileNav = header.slice(header.indexOf('class="mobile-menu"'), header.indexOf("</details>"));
+    assert.ok(!mobileNav.includes('class="language-switch"'));
+  }
+});
+
+test("navigation indicates the current section for exact and nested routes", async () => {
+  for (const locale of ["zh", "en"]) {
+    for (const [path, navPath, current] of [
+      ["/docs", "/docs", "page"],
+      ["/docs/guide", "/docs", "location"],
+      ["/blog/understanding-updns-status", "/blog", "location"],
+      ["/support", "/support", "page"]
+    ]) {
+      const html = await (await fetch(`${base}/${locale}${path}`)).text();
+      const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+      assert.equal((header.match(new RegExp(`aria-current="${current}" href="/${locale}${navPath}"`, "g")) ?? []).length, 2);
+    }
+  }
+});
+
+test("guide snapshots and paid support are available in both languages", async () => {
+  for (const [locale, heading] of [["zh", "配置与技术细节"], ["en", "Configuration and Technical Details"]]) {
+    const guide = await fetch(`${base}/${locale}/docs`);
+    const html = await guide.text();
+    assert.equal(guide.status, 200);
+    assert.ok(html.includes(heading));
+    assert.ok(html.includes("general.enabled"));
+    const support = await fetch(`${base}/${locale}/support`);
+    assert.equal(support.status, 200);
+    assert.ok((await support.text()).includes("mailto:contact@garinasset.com"));
+  }
+});
+
+test("homepage documentation links use the names and anchors of guide sections", async () => {
+  for (const [locale, sections] of [
+    ["zh", [["构建安装与测试", "构建、安装与测试"], ["配置与技术细节", "配置与技术细节"], ["故障排查", "故障排查"]]],
+    ["en", [["build-installation-and-testing", "Build, Installation, and Testing"], ["configuration-and-technical-details", "Configuration and Technical Details"], ["troubleshooting", "Troubleshooting"]]]
+  ]) {
+    const home = await (await fetch(`${base}/${locale}`)).text();
+    const guide = await (await fetch(`${base}/${locale}/docs`)).text();
+    for (const [anchor, title] of sections) {
+      assert.match(home, new RegExp(`href="/${locale}/docs#${anchor}"[^>]*>.*?<strong>${title}</strong>`));
+      assert.ok(guide.includes(`id="${anchor}">${title}</h2>`));
+    }
+  }
+});
+
+test("email links use the updns subject and the footer has no quote link", async () => {
+  for (const locale of ["zh", "en"]) {
+    for (const path of ["", "/docs", "/support"]) {
+      const html = await (await fetch(`${base}/${locale}${path}`)).text();
+      const emailLinks = [...html.matchAll(/href="(mailto:[^"]+)"/g)];
+      assert.ok(emailLinks.length > 0);
+      for (const [, href] of emailLinks) assert.equal(new URL(href.replaceAll("&amp;", "&")).searchParams.get("subject"), "updns");
+      const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
+      assert.ok(!footer.includes(locale === "zh" ? "获取支持报价" : "Request a quote"));
+    }
+  }
+});
+
+test("product content lives on the homepage and old product links redirect", async () => {
+  for (const [locale, capability] of [["zh", "拦截与地址族控制"], ["en", "Blocking and address families"]]) {
+    const home = await (await fetch(`${base}/${locale}`)).text();
+    assert.ok(home.includes(capability));
+    assert.ok(home.includes('id="capabilities"'));
+    assert.ok(!home.includes(`href="/${locale}/product"`));
+    const product = await fetch(`${base}/${locale}/product`, { redirect: "manual" });
+    assert.equal(product.status, 308);
+    assert.equal(product.headers.get("location"), `/${locale}#capabilities`);
+  }
+});
+
+test("installation instructions are on the homepage and documentation opens the complete guide", async () => {
+  for (const locale of ["zh", "en"]) {
+    const home = await (await fetch(`${base}/${locale}`)).text();
+    const docs = await (await fetch(`${base}/${locale}/docs`)).text();
+    assert.ok(home.includes('href="#install"'));
+    assert.ok(home.includes('id="install"'));
+    assert.ok(home.includes("sha256sum /tmp/updns-public.pem"));
+    assert.ok(home.includes("apk add updns luci-app-updns"));
+    assert.ok(home.includes("27ffe5d333a95b10c81de1279078036a00a4d169741a1f26c5e4e98e539aeb4e"));
+    assert.ok(!home.includes("# SHA-256:"));
+    assert.ok(docs.includes("general.enabled"));
+    assert.ok(!docs.includes('id="install"'));
+    assert.ok(!docs.includes('href="#install"'));
+    const oldGuide = await fetch(`${base}/${locale}/docs/guide`);
+    assert.equal(oldGuide.status, 200);
+    assert.ok((await oldGuide.text()).includes("general.enabled"));
+  }
+});
+
+test("articles include explained guide-based audit output in both languages", async () => {
+  for (const locale of ["zh", "en"]) {
+    for (const slug of ["how-dns-routing-works", "dns-cache-and-prefetch", "encrypted-dns", "first-updns-audit"]) {
+      const response = await fetch(`${base}/${locale}/blog/${slug}`);
+      const html = await response.text();
+      assert.equal(response.status, 200);
+      assert.ok(html.includes(locale === "zh" ? "示例输出" : "Example output"));
+      assert.ok(html.includes("Cache Hit"));
+      assert.ok(html.includes(locale === "zh" ? "如何阅读" : "How to read it"));
+    }
+  }
+});
+
+test("status tutorial is discoverable in both languages and explains an illustrative ranking", async () => {
+  for (const [locale, note] of [["zh", "示意数据"], ["en", "Illustrative data"]]) {
+    const slug = "understanding-updns-status";
+    for (const path of ["", "/blog"]) {
+      const listing = await (await fetch(`${base}/${locale}${path}`)).text();
+      assert.ok(listing.includes(`/${locale}/blog/${slug}`));
+    }
+    const response = await fetch(`${base}/${locale}/blog/${slug}`);
+    const html = await response.text();
+    assert.equal(response.status, 200);
+    for (const text of ["<code>updns status</code>", "<code>updns status | cat</code>", "q quit | Wheel/↑↓ PgUp/PgDn | 3 entries | 1s", "CACHE HIT RANKING", "HIT COUNT", "example.com.", "Unavailable", note]) {
+      assert.ok(html.includes(text));
+    }
+  }
+});
+
+test("unknown locales and articles return 404", async () => {
+  for (const path of ["/fr", "/zh/blog/not-a-post"]) {
+    assert.equal((await fetch(base + path)).status, 404);
+  }
+});
