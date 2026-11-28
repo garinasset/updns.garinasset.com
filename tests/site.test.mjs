@@ -188,6 +188,19 @@ test("installation instructions are on the homepage and documentation opens the 
   }
 });
 
+test("homepage offers free use and explains paid support", async () => {
+  for (const [locale, start, support] of [
+    ["zh", "免费使用", "道岔 DNS 开源且可自行使用。如果你需要部署、排障、定制开发或服务支持方面的协助，我们提供付费技术支持。"],
+    ["en", "Use for free", "Turnout DNS is open source and available for self-service use. Paid technical support is available for deployment, troubleshooting, custom development, and service support."]
+  ]) {
+    const home = await (await fetch(`${base}/${locale}`)).text();
+    assert.ok(home.includes(`href="#install">${start}</a>`));
+    assert.ok(home.includes(support));
+    const supportPage = await (await fetch(`${base}/${locale}/support`)).text();
+    assert.ok(supportPage.includes(support));
+  }
+});
+
 test("articles include explained guide-based audit output in both languages", async () => {
   for (const locale of ["zh", "en"]) {
     for (const slug of ["how-dns-routing-works", "dns-cache-and-prefetch", "encrypted-dns", "first-updns-audit"]) {
@@ -198,6 +211,22 @@ test("articles include explained guide-based audit output in both languages", as
       assert.ok(html.includes("Cache Hit"));
       assert.ok(html.includes(locale === "zh" ? "如何阅读" : "How to read it"));
     }
+  }
+});
+
+test("audit and encrypted DNS articles explain upstream queries and cache provenance", async () => {
+  for (const [locale, queryExplanation, cacheExplanation] of [
+    ["zh", "Upstream Query 表示查询转发至上游解析", "这次直接从有效缓存取得结果，没有再次向上游发起查询"],
+    ["en", "Upstream Query means the query was forwarded to an upstream for resolution", "this query was answered directly from valid cache without another upstream request"]
+  ]) {
+    const audit = await (await fetch(`${base}/${locale}/blog/first-updns-audit`)).text();
+    const encrypted = await (await fetch(`${base}/${locale}/blog/encrypted-dns`)).text();
+    assert.ok(audit.includes(queryExplanation));
+    assert.ok(encrypted.includes("A=Google-DoH / AAAA=Google-DoH"));
+    assert.ok(encrypted.includes(cacheExplanation));
+    assert.ok(encrypted.includes("www.example.com → 93.184.216.34"));
+    assert.ok(encrypted.includes("853"));
+    assert.ok(encrypted.includes("443"));
   }
 });
 
