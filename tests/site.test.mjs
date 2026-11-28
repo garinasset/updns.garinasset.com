@@ -201,6 +201,16 @@ test("homepage offers free use and explains paid support", async () => {
   }
 });
 
+test("homepage highlights only the requested capabilities", async () => {
+  for (const [locale, open] of [["zh", "开源"], ["en", "Open source"]]) {
+    const home = await (await fetch(`${base}/${locale}`)).text();
+    const highlights = home.match(/<div class="hero-meta">(.*?)<\/div>/)?.[1];
+    assert.ok(highlights);
+    const labels = [...highlights.replaceAll("<!-- -->", "").matchAll(/<span><i class="icon-check" aria-hidden="true"><\/i> ([^<]+)<\/span>/g)].map(([, label]) => label);
+    assert.deepEqual(labels, [open, "Luci", "nftables sets"]);
+  }
+});
+
 test("articles include explained guide-based audit output in both languages", async () => {
   for (const locale of ["zh", "en"]) {
     for (const slug of ["how-dns-routing-works", "dns-cache-and-prefetch", "encrypted-dns", "first-updns-audit"]) {

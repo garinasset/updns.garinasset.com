@@ -28,7 +28,7 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
           <a className="button button-dark" href="#install">{t.start}</a>
           <a className="button button-outline" href="#capabilities">{t.explore}</a>
         </div>
-        <div className="hero-meta">{[[t.open, "code-xml"], ["OpenWrt", "router"], ["LuCI", "settings"], ["DoH / DoT", "lock-keyhole"], ["NFT Set", "network"]].map(([label, icon]) => <span key={label}><i className={`icon-${icon}`} aria-hidden="true"/> {label}</span>)}</div>
+        <div className="hero-meta">{[t.open, "Luci", "nftables sets"].map(label => <span key={label}><i className="icon-check" aria-hidden="true"/> {label}</span>)}</div>
       </div>
       <div className="hero-art" aria-hidden="true">
         <div className="hero-orbit hero-orbit-outer"/><div className="hero-orbit hero-orbit-inner"/>
