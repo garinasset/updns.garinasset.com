@@ -18,7 +18,7 @@ export function Header({ locale }: { locale: Locale }) {
 
 export function Footer({ locale }: { locale: Locale }) {
   const t = copy[locale];
-  const navIcons = ["book-open", "newspaper", "life-buoy"];
+  const navIcons = ["newspaper", "book-open", "life-buoy"];
   return <footer className="footer"><div className="container">
     <div className="footer-top"><div><Link className="brand footer-brand" href={`/${locale}`}><Mark/><span>{t.brand}<small>updns</small></span></Link><p>{t.footerText}</p></div>
       <div className="footer-column"><strong>{t.sitemap}</strong><Link href={`/${locale}`}><i className="icon-house" aria-hidden="true"/><span>{t.home}</span></Link>{t.nav.map((label, i) => <Link key={label} href={`/${locale}${t.navPaths[i]}`}><i className={`icon-${navIcons[i]}`} aria-hidden="true"/><span>{label}</span></Link>)}</div>

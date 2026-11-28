@@ -15,7 +15,7 @@ function useHeaderMenu(menuRef: RefObject<HTMLDetailsElement | null>) {
     function closeOnResize() {
       menuRef.current?.removeAttribute("open");
     }
-    const mobile = window.matchMedia("(max-width: 720px)");
+    const mobile = window.matchMedia("(max-width: 900px)");
     document.addEventListener("pointerdown", closeOutside);
     mobile.addEventListener("change", closeOnResize);
     return () => {
@@ -50,10 +50,10 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
 
   return <details key={pathname} className="language-switch" ref={menuRef} onKeyDown={handleMenuKeyDown} onToggle={handleMenuToggle}
     onPointerEnter={event => {
-      if (event.pointerType === "mouse" && window.matchMedia("(min-width: 721px) and (hover: hover) and (pointer: fine)").matches) event.currentTarget.open = true;
+      if (event.pointerType === "mouse" && window.matchMedia("(min-width: 901px) and (hover: hover) and (pointer: fine)").matches) event.currentTarget.open = true;
     }}
     onPointerLeave={event => {
-      if (event.pointerType === "mouse" && window.matchMedia("(min-width: 721px) and (hover: hover) and (pointer: fine)").matches) event.currentTarget.open = false;
+      if (event.pointerType === "mouse" && window.matchMedia("(min-width: 901px) and (hover: hover) and (pointer: fine)").matches) event.currentTarget.open = false;
     }}>
     <summary className="language-trigger" aria-label={copy[locale].language}>
       <i className="icon-globe" aria-hidden="true"/>
@@ -70,9 +70,13 @@ export function LanguageSwitch({ locale }: { locale: Locale }) {
 function NavigationLinks({ locale }: { locale: Locale }) {
   const pathname = usePathname();
   const t = copy[locale];
-  return t.nav.map((label, i) => {
-    const href = `/${locale}${t.navPaths[i]}`;
-    const current = pathname === href ? "page" : pathname.startsWith(`${href}/`) ? "location" : undefined;
+  const links = [
+    { path: "", label: t.home },
+    ...t.nav.map((label, i) => ({ path: t.navPaths[i], label }))
+  ];
+  return links.map(({ path, label }) => {
+    const href = `/${locale}${path}`;
+    const current = pathname === href ? "page" : path !== "" && pathname.startsWith(`${href}/`) ? "location" : undefined;
     return <Link key={label} href={href} aria-current={current}>{label}</Link>;
   });
 }

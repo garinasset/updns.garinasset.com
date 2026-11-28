@@ -33,6 +33,24 @@ test("localized pages render on the server and link to their translations", asyn
   }
 });
 
+test("page titles and footer use the Chinese organization name in both languages", async () => {
+  for (const [locale, titles] of [
+    ["zh", [["", "道岔 DNS | updns"], ["/docs", "完整指南 | 道岔 DNS"], ["/docs/guide", "完整指南 | 道岔 DNS"], ["/blog", "博客 | 道岔 DNS"], ["/support", "技术支持 | 道岔 DNS"]]],
+    ["en", [["", "Turnout DNS | updns"], ["/docs", "Complete guide | Turnout DNS"], ["/docs/guide", "Complete guide | Turnout DNS"], ["/blog", "Blog | Turnout DNS"], ["/support", "Technical support | Turnout DNS"]]]
+  ]) {
+    for (const [path, title] of titles) {
+      const html = await (await fetch(`${base}/${locale}${path}`)).text();
+      assert.ok(html.includes(`<title>${title} - 嘉林网络基础设施</title>`));
+      const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
+      assert.match(footer.replaceAll("<!-- -->", ""), /© \d{4} 嘉林网络基础设施/);
+    }
+    for (const slug of ["understanding-updns-status", "how-dns-routing-works", "dns-cache-and-prefetch", "encrypted-dns", "first-updns-audit"]) {
+      const html = await (await fetch(`${base}/${locale}/blog/${slug}`)).text();
+      assert.match(html, /<title>[^<]+ - 嘉林网络基础设施<\/title>/);
+    }
+  }
+});
+
 test("the header exposes a single language selector outside mobile navigation", async () => {
   for (const [locale, other] of [["zh", "en"], ["en", "zh"]]) {
     const html = await (await fetch(`${base}/${locale}/blog/understanding-updns-status`)).text();
@@ -47,6 +65,7 @@ test("the header exposes a single language selector outside mobile navigation", 
 test("navigation indicates the current section for exact and nested routes", async () => {
   for (const locale of ["zh", "en"]) {
     for (const [path, navPath, current] of [
+      ["", "", "page"],
       ["/docs", "/docs", "page"],
       ["/docs/guide", "/docs", "location"],
       ["/blog/understanding-updns-status", "/blog", "location"],
@@ -56,6 +75,36 @@ test("navigation indicates the current section for exact and nested routes", asy
       const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
       assert.equal((header.match(new RegExp(`aria-current="${current}" href="/${locale}${navPath}"`, "g")) ?? []).length, 2);
     }
+  }
+});
+
+test("desktop and mobile navigation show the requested links in order", async () => {
+  for (const [locale, labels] of [
+    ["zh", ["首页", "博客", "文档", "技术支持"]],
+    ["en", ["Home", "Blog", "Docs", "Technical support"]]
+  ]) {
+    const html = await (await fetch(`${base}/${locale}/blog`)).text();
+    const header = html.slice(html.indexOf("<header"), html.indexOf("</header>"));
+    for (const nav of header.matchAll(/<nav[^>]*>(.*?)<\/nav>/g)) {
+      const links = [...nav[1].matchAll(/<a\b[^>]*href="([^"]*)"[^>]*>([^<]*)<\/a>/g)];
+      assert.deepEqual(links.map(([, href, label]) => [href, label]), ["", "/blog", "/docs", "/support"].map((path, i) => [`/${locale}${path}`, labels[i]]));
+      assert.equal((nav[1].match(/aria-current=/g) ?? []).length, 1);
+    }
+    assert.equal([...header.matchAll(/<nav[^>]*>/g)].length, 2);
+  }
+});
+
+test("footer sitemap and support heading match the navigation", async () => {
+  for (const [locale, labels] of [
+    ["zh", ["首页", "博客", "文档", "技术支持"]],
+    ["en", ["Home", "Blog", "Docs", "Technical support"]]
+  ]) {
+    const html = await (await fetch(`${base}/${locale}/support`)).text();
+    assert.ok(html.includes(`<h1 class="page-title">${labels[3]}</h1>`));
+    const footer = html.slice(html.indexOf("<footer"), html.indexOf("</footer>"));
+    const sitemap = footer.slice(footer.indexOf('<div class="footer-column">'), footer.indexOf("</div>", footer.indexOf('<div class="footer-column">')));
+    const links = [...sitemap.matchAll(/<a href="([^"]*)"><i class="icon-([^"]*)"[^>]*><\/i><span>([^<]*)<\/span><\/a>/g)];
+    assert.deepEqual(links.map(([, href, icon, label]) => [href, icon, label]), ["", "/blog", "/docs", "/support"].map((path, i) => [`/${locale}${path}`, ["house", "newspaper", "book-open", "life-buoy"][i], labels[i]]));
   }
 });
 

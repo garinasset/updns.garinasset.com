@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 
+export const organizationName = "嘉林网络基础设施";
 export const locales = ["zh", "en"] as const;
 export type Locale = (typeof locales)[number];
 export const localeInfo: Record<Locale, { label: string; shortLabel: string; htmlLang: string }> = {
@@ -14,8 +15,8 @@ export function getLocale(value: string): Locale {
 
 export const copy = {
   zh: {
-    brand: "道岔 DNS", org: "嘉林网络基础设施", nav: ["文档", "博客", "支持"],
-    navPaths: ["/docs", "/blog", "/support"],
+    brand: "道岔 DNS", org: organizationName, nav: ["博客", "文档", "技术支持"],
+    navPaths: ["/blog", "/docs", "/support"],
     contact: "联系支持", quote: "获取支持报价", github: "查看 GitHub", language: "选择语言", home: "首页",
     eyebrow: "为 OpenWrt 而造的本地 DNS",
     titleA: "让 DNS 解析", titleB: "拥有更灵活的控制能力。",
@@ -40,7 +41,7 @@ export const copy = {
     diagramLabel: "解析路径示意", diagramTitle: "你的网络，你的规则", diagramDomain: "DNS 查询", diagramRule: "域名规则", diagramRuleValue: "选择处理方式", diagramLocal: "本地记录与缓存", diagramUpstream: "上游 DNS", diagramNote: "根据规则处理；具体路径取决于配置。",
     docsFeature: ["构建、安装与测试", "配置与技术细节", "故障排查"],
     docsFeatureAnchors: ["构建安装与测试", "配置与技术细节", "故障排查"],
-    footerText: "让 DNS 解析拥有更灵活的控制能力。", sitemap: "网站地图", resources: "资源", source: "源代码", downloads: "软件下载", license: "开源许可证", email: "联系我们", rights: "嘉林网络基础设施",
+    footerText: "让 DNS 解析拥有更灵活的控制能力。", sitemap: "网站地图", resources: "资源", source: "源代码", downloads: "软件下载", license: "开源许可证", email: "联系我们", rights: organizationName,
     productEyebrow: "产品 / 道岔 DNS", productTitle: "一个更灵活的 OpenWrt DNS 服务器。",
     productIntro: "道岔 DNS（updns）是面向 OpenWrt 的本地 DNS 服务器。它可以独立运行，也可以作为 dnsmasq 的上游。",
     capabilities: "按你的网络方式工作", capabilitiesText: "从查询入口到网络联动，每个能力都服务于更清晰的控制。",
@@ -80,8 +81,8 @@ export const copy = {
     backHome: "返回首页", notFound: "页面未找到"
   },
   en: {
-    brand: "Turnout DNS", org: "Garin Network Infrastructure", nav: ["Docs", "Blog", "Support"],
-    navPaths: ["/docs", "/blog", "/support"],
+    brand: "Turnout DNS", org: "Garin Network Infrastructure", nav: ["Blog", "Docs", "Technical support"],
+    navPaths: ["/blog", "/docs", "/support"],
     contact: "Contact support", quote: "Request a quote", github: "View on GitHub", language: "Choose language", home: "Home",
     eyebrow: "LOCAL DNS, BUILT FOR OPENWRT",
     titleA: "More flexible control", titleB: "over DNS resolution.",
@@ -106,7 +107,7 @@ export const copy = {
     diagramLabel: "ILLUSTRATIVE RESOLUTION PATH", diagramTitle: "Your network, your rules", diagramDomain: "DNS query", diagramRule: "Domain rules", diagramRuleValue: "Choose how to handle it", diagramLocal: "Local records & cache", diagramUpstream: "Upstream DNS", diagramNote: "Handling and resolution paths depend on your configuration.",
     docsFeature: ["Build, Installation, and Testing", "Configuration and Technical Details", "Troubleshooting"],
     docsFeatureAnchors: ["build-installation-and-testing", "configuration-and-technical-details", "troubleshooting"],
-    footerText: "More flexible control over DNS resolution.", sitemap: "Sitemap", resources: "Resources", source: "Source code", downloads: "Downloads", license: "Open-source license", email: "Contact", rights: "Garin Network Infrastructure",
+    footerText: "More flexible control over DNS resolution.", sitemap: "Sitemap", resources: "Resources", source: "Source code", downloads: "Downloads", license: "Open-source license", email: "Contact", rights: organizationName,
     productEyebrow: "PRODUCT / TURNOUT DNS", productTitle: "A more flexible DNS server for OpenWrt.",
     productIntro: "Turnout DNS (updns) is a local DNS server for OpenWrt. Run it independently or as an upstream for dnsmasq.",
     capabilities: "Works with your network", capabilitiesText: "From the first query to network integration, each capability is designed for clearer control.",

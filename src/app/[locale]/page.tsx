@@ -1,14 +1,14 @@
 import Link from "next/link";
 import { InstallGuide } from "@/components/install-guide";
 import { SupportBanner } from "@/components/site";
-import { copy, getLocale } from "@/lib/i18n";
+import { copy, getLocale, organizationName } from "@/lib/i18n";
 import { posts } from "@/lib/posts";
 import { pageMetadata } from "@/lib/seo";
 
 export async function generateMetadata({ params }: { params: Promise<{ locale: string }> }) {
   const locale = getLocale((await params).locale);
   const title = `${copy[locale].brand} | updns`;
-  return { ...pageMetadata(locale, "", title, copy[locale].intro), title: { absolute: title } };
+  return { ...pageMetadata(locale, "", title, copy[locale].intro), title: { absolute: `${title} - ${organizationName}` } };
 }
 
 const featureIcons = ["route", "shield-check", "refresh-cw", "network", "search", "shield-ban"];
