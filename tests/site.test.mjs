@@ -158,7 +158,7 @@ test("email links use the updns subject and the footer has no quote link", async
 });
 
 test("product content lives on the homepage and old product links redirect", async () => {
-  for (const [locale, capability] of [["zh", "拦截与地址族控制"], ["en", "Blocking and address families"]]) {
+  for (const [locale, capability] of [["zh", "拦截与地址族控制"], ["en", "Flexible blocking and address family control"]]) {
     const home = await (await fetch(`${base}/${locale}`)).text();
     assert.ok(home.includes(capability));
     assert.ok(home.includes('id="capabilities"'));
@@ -166,6 +166,20 @@ test("product content lives on the homepage and old product links redirect", asy
     const product = await fetch(`${base}/${locale}/product`, { redirect: "manual" });
     assert.equal(product.status, 308);
     assert.equal(product.headers.get("location"), `/${locale}#capabilities`);
+  }
+});
+
+test("homepage presents the requested Chinese feature descriptions", async () => {
+  const home = await (await fetch(`${base}/zh`)).text();
+  for (const [title, description] of [
+    ["灵活的 DNS 路由", "通过域名列表与有序规则，灵活选择上游 DNS、地址族及拦截策略，实现精细化的域名解析控制。"],
+    ["加密的上游传输", "支持 UDP、TCP、DNS over TLS（DoT）和 DNS over HTTPS（DoH），提供多样化的上游 DNS 连接方式。"],
+    ["智能缓存与主动预取", "依据 TTL 缓存 DNS 响应，并在记录到期前主动刷新，减少重复查询，提升解析效率。"],
+    ["原生 OpenWrt 集成", "支持通过 LuCI 和 UCI 进行配置，使用 procd 管理服务，并可与 dnsmasq、nftables 无缝协作。"],
+    ["DNS 查询审计", "通过 <code>updns &lt;domain&gt;</code> 查询域名的匹配规则、解析路径及响应结果，快速定位解析问题。"],
+    ["灵活的拦截与地址族控制", "支持 NXDOMAIN 和 Zero-IP 拦截方式，并可按规则独立控制 IPv4（A）与 IPv6（AAAA）记录的返回。"]
+  ]) {
+    assert.ok(home.includes(`<h3>${title}</h3><p>${description}</p>`));
   }
 });
 

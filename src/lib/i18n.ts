@@ -46,12 +46,12 @@ export const copy = {
     productIntro: "道岔 DNS（updns）是面向 OpenWrt 的本地 DNS 服务器。它可以独立运行，也可以作为 dnsmasq 的上游。",
     capabilities: "按你的网络方式工作", capabilitiesText: "从查询入口到网络联动，每个能力都服务于更清晰的控制。",
     capabilitiesList: [
-      ["灵活的 DNS 路由", "使用域名列表与有序规则，选择上游、地址族或拦截方式。没有匹配和兜底规则时，使用完整上游列表。"],
-      ["安全的上游传输", "支持 UDP、TCP、DNS over TLS（DoT）和 DNS over HTTPS（DoH）上游。加密的是与所选上游之间的传输。"],
-      ["缓存与主动预取", "按 TTL 缓存符合条件的响应；主动预取在到期前刷新。缓存驻留在进程内，重启后重新建立。"],
-      ["OpenWrt 原生体验", "通过 LuCI 和 UCI 配置，使用 procd 管理服务；可选择接入 dnsmasq 和 nftables。"],
-      ["DNS 审计", "用 updns <domain> 查看匹配规则、解析路径与结果，帮助定位问题。"],
-      ["拦截与地址族控制", "规则支持 NXDOMAIN 或 Zero-IP 拦截，也可按需求控制返回的 IPv4 和 IPv6 地址。"]
+      ["灵活的 DNS 路由", "通过域名列表与有序规则，灵活选择上游 DNS、地址族及拦截策略，实现精细化的域名解析控制。"],
+      ["加密的上游传输", "支持 UDP、TCP、DNS over TLS（DoT）和 DNS over HTTPS（DoH），提供多样化的上游 DNS 连接方式。"],
+      ["智能缓存与主动预取", "依据 TTL 缓存 DNS 响应，并在记录到期前主动刷新，减少重复查询，提升解析效率。"],
+      ["原生 OpenWrt 集成", "支持通过 LuCI 和 UCI 进行配置，使用 procd 管理服务，并可与 dnsmasq、nftables 无缝协作。"],
+      ["DNS 查询审计", "通过 updns <domain> 查询域名的匹配规则、解析路径及响应结果，快速定位解析问题。"],
+      ["灵活的拦截与地址族控制", "支持 NXDOMAIN 和 Zero-IP 拦截方式，并可按规则独立控制 IPv4（A）与 IPv6（AAAA）记录的返回。"]
     ],
     docsEyebrow: "文档 / 起步", docsHeading: "从安装到理解，\n每一步都有据可依。",
     docsIntro: "开始之前，请确认设备运行 OpenWrt 25.12。官方预编译 APK 目前仅面向该系列及其可用架构。",
@@ -112,12 +112,12 @@ export const copy = {
     productIntro: "Turnout DNS (updns) is a local DNS server for OpenWrt. Run it independently or as an upstream for dnsmasq.",
     capabilities: "Works with your network", capabilitiesText: "From the first query to network integration, each capability is designed for clearer control.",
     capabilitiesList: [
-      ["Flexible DNS routing", "Use domain lists and ordered rules to choose upstreams, address families, or blocking. Without a match or fallback rule, the full upstream list is used."],
-      ["Encrypted upstream transport", "Use UDP, TCP, DNS over TLS (DoT), or DNS over HTTPS (DoH) upstreams. Encryption applies to the connection to the selected upstream."],
-      ["Cache and proactive prefetch", "Cache eligible responses by TTL and refresh before expiry. Cache lives in process memory and starts empty after a restart."],
-      ["Native OpenWrt experience", "Configure with LuCI and UCI and manage the service with procd; optionally integrate dnsmasq and nftables."],
-      ["DNS auditing", "Use updns <domain> to inspect matched rules, resolution paths, and answers when troubleshooting."],
-      ["Blocking and address families", "Rules support NXDOMAIN or Zero-IP blocking and can control returned IPv4 and IPv6 addresses."]
+      ["Flexible DNS routing", "Use domain lists and ordered rules to choose upstream DNS servers, address families, and blocking policies for fine-grained control over resolution."],
+      ["Encrypted upstream transport", "Choose from UDP, TCP, DNS over TLS (DoT), and DNS over HTTPS (DoH) for flexible upstream DNS connections."],
+      ["Smart caching and proactive prefetch", "Cache DNS responses according to their TTL and refresh records before they expire to reduce repeated queries and improve resolution efficiency."],
+      ["Native OpenWrt integration", "Configure with LuCI and UCI, manage the service with procd, and integrate with dnsmasq and nftables."],
+      ["DNS query auditing", "Use updns <domain> to inspect matched rules, resolution paths, and responses to quickly diagnose DNS issues."],
+      ["Flexible blocking and address family control", "Use NXDOMAIN or Zero-IP blocking and independently control returned IPv4 (A) and IPv6 (AAAA) records by rule."]
     ],
     docsEyebrow: "DOCS / GETTING STARTED", docsHeading: "From installation to insight,\nevery step explained.",
     docsIntro: "Before you start, check that your device runs OpenWrt 25.12. Official prebuilt APKs currently target that release series and available architectures.",

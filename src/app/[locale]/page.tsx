@@ -41,7 +41,10 @@ export default async function Home({ params }: { params: Promise<{ locale: strin
 
     <section id="capabilities" className="section features-section"><div className="container">
       <div className="section-heading centered-heading"><div><p className="eyebrow">{t.featuresLabel}</p><h2>{t.featuresTitle}</h2><p>{t.productIntro}</p></div></div>
-      <div className="feature-grid">{t.capabilitiesList.map(([title, description], index) => <article className="feature" key={title}><div className="feature-icon"><i className={`icon-${featureIcons[index]}`} aria-hidden="true"/></div><h3>{title}</h3><p>{description}</p></article>)}</div>
+      <div className="feature-grid">{t.capabilitiesList.map(([title, description], index) => {
+        const [before, after] = description.split("updns <domain>");
+        return <article className="feature" key={title}><div className="feature-icon"><i className={`icon-${featureIcons[index]}`} aria-hidden="true"/></div><h3>{title}</h3><p>{before}{after !== undefined && <><code>{"updns <domain>"}</code>{after}</>}</p></article>;
+      })}</div>
     </div></section>
 
     <section className="section process-section"><div className="container process-layout">
