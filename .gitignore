@@ -1,3 +1,4 @@
 node_modules/
 .next/
 *.tsbuildinfo
+src/.DS_Store
