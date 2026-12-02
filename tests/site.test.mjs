@@ -19,6 +19,20 @@ after(async () => {
   await app.close();
 });
 
+test("healthz responds without caching and supports GET and HEAD", async () => {
+  const response = await fetch(`${base}/healthz`);
+  assert.equal(response.status, 200);
+  assert.match(response.headers.get("content-type"), /^text\/plain\b/);
+  assert.equal(response.headers.get("cache-control"), "no-store");
+  assert.equal(await response.text(), "ok");
+
+  const head = await fetch(`${base}/healthz`, { method: "HEAD" });
+  assert.equal(head.status, 200);
+  assert.equal(head.headers.get("cache-control"), "no-store");
+  assert.equal(await head.text(), "");
+  assert.equal((await fetch(`${base}/healthz`, { method: "POST" })).status, 405);
+});
+
 test("localized pages render on the server and link to their translations", async () => {
   for (const [locale, lang, heading, alternate] of [
     ["zh", "zh-CN", "让 DNS 解析", "/en"],

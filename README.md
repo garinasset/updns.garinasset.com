@@ -26,6 +26,8 @@
 
 [https://updns.garinasset.com](https://updns.garinasset.com)
 
+`GET /healthz` 用于检查网站是否能够响应请求，正常时返回 HTTP 200 和文本 `ok`；不检查外部服务或 DNS 服务。
+
 ## 📚 官方文档
 
 [Next.js](https://nextjs.org/docs) ·
