@@ -58,12 +58,13 @@ export const copy = {
     installLabel: "开始使用", installTitle: "安装道岔 DNS", installIntro: "在 OpenWrt 25.12 上，通过已签名的软件源安装。执行前请独立核对公钥指纹；请勿使用 --allow-untrusted。",
     verify: "确认 SHA-256 与上方预期值完全一致后，再继续安装：",
     afterInstall: "安装后，在 LuCI 的「服务 → 道岔 DNS」启用并保存应用。新安装默认未启用，默认监听 UDP/TCP 153 端口。按需求选择独立运行或作为 dnsmasq 上游，切换前请备份配置、确认端口和现有 DNS 服务。",
-    readFull: "阅读完整配置与运维指南", docsCards: [
+    readFull: "阅读更多文档", docsCards: [
       ["配置与规则", "了解上游、域名列表、规则优先级和缓存行为。"],
       ["运行模式", "选择独立 DNS 或 dnsmasq 上游，并了解对应配置。"],
       ["排查与审计", "使用日志、状态和审计命令诊断解析问题。"]
     ],
-    guideTitle: "完整指南", guideLead: "项目维护的完整技术指南，涵盖配置、运行模式、故障排查、构建与开发。",
+    guideTitle: "文档", guideLead: "项目维护的完整技术指南，涵盖配置、运行模式、故障排查、构建与开发。",
+    guideContentsTitle: "目录",
     guideSource: "在 GitHub 查看原文", guideUpdated: "此指南是随网站发布的项目文档快照。使用前请核对上游最新版本。",
     blogEyebrow: "博客 / 网络笔记", blogHeading: "把复杂的 DNS，\n讲得简单一点。",
     blogIntro: "概念解释、配置思路与实用教程，让网络里的每一次解析更容易理解。",
@@ -124,12 +125,13 @@ export const copy = {
     installLabel: "GET STARTED", installTitle: "Install Turnout DNS", installIntro: "On OpenWrt 25.12, install from the signed package feed. Independently verify the public-key fingerprint before proceeding; do not use --allow-untrusted.",
     verify: "Only continue after confirming the SHA-256 matches the expected value above:",
     afterInstall: "After installation, enable and save/apply the service under Services → Turnout DNS in LuCI. Fresh installs are disabled by default and listen on UDP/TCP port 153. Choose standalone or dnsmasq-upstream operation; back up configuration and check existing DNS services and ports before switching.",
-    readFull: "Read the complete configuration and operations guide", docsCards: [
+    readFull: "Read more documentation", docsCards: [
       ["Configuration & rules", "Understand upstreams, domain lists, rule order, and cache behavior."],
       ["Operating modes", "Choose between standalone DNS and a dnsmasq upstream."],
       ["Troubleshooting & audit", "Diagnose resolution with logs, status, and audit commands."]
     ],
-    guideTitle: "Complete guide", guideLead: "The project's full technical guide: configuration, operating modes, troubleshooting, builds, and development.",
+    guideTitle: "Docs", guideLead: "The project's full technical guide: configuration, operating modes, troubleshooting, builds, and development.",
+    guideContentsTitle: "Contents",
     guideSource: "View the source on GitHub", guideUpdated: "This guide is a project-documentation snapshot published with the website. Check the upstream version before use.",
     blogEyebrow: "BLOG / NETWORK NOTES", blogHeading: "Making complex DNS\na little simpler.",
     blogIntro: "Concepts, configuration ideas, and practical tutorials to help you understand every query.",

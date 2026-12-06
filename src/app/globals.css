@@ -169,6 +169,13 @@ h3 { font-size: 20px; line-height: 1.4; font-weight: 700; }
 .docs-layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); align-items: start; gap: 75px; }
 .docs-aside { position: sticky; top: 100px; display: flex; flex-direction: column; gap: 18px; color: #717985; font-size: 13px; }
 .guide-aside { max-height: calc(100vh - 120px); overflow-y: auto; }
+.guide-aside ul { margin: 0; padding: 0 0 0 12px; list-style: none; }
+.guide-aside > ul { padding-left: 0; }
+.guide-aside li { margin: 7px 0; }
+.guide-nav-item { display: flex; align-items: flex-start; gap: 5px; }
+.guide-nav-item a { display: flex; flex: 1; align-items: flex-start; gap: 8px; min-width: 0; }
+.guide-nav-toggle-icon { width: 6px; height: 6px; flex: 0 0 6px; margin: 6px 1px 0; border-right: 1.5px solid currentColor; border-bottom: 1.5px solid currentColor; transform: rotate(-45deg); }
+.guide-nav-item a[aria-expanded="true"] .guide-nav-toggle-icon { transform: rotate(45deg); }
 .docs-aside > span { margin-bottom: 12px; color: #9ba2ad; font-size: 11px; font-weight: 700; }
 .docs-aside strong, .docs-aside a:hover, .docs-aside a[aria-current="location"] { color: var(--accent); }
 .docs-aside a[aria-current="location"] { font-weight: 700; }
@@ -193,6 +200,13 @@ code { font-family: "SFMono-Regular", Consolas, monospace; }
 .content-title { font-size: clamp(38px, 4vw, 55px); }
 .notice { margin: 30px 0; padding: 18px 20px; border-left: 3px solid #4d6d9d; border-radius: 4px; background: #edf1f8; color: #4f5d71; font-size: 13px; line-height: 1.8; }
 .notice a { color: var(--accent); text-decoration: underline; }
+.guide-toc { margin: 32px 0 42px; padding: 22px 26px; border: 1px solid var(--line); border-radius: 12px; background: #f9fafc; }
+.guide-toc h2 { margin: 0 0 12px; font-size: 18px; }
+.guide-toc ol { margin: 0; padding-left: 22px; }
+.guide-toc li { margin: 5px 0; }
+.guide-toc li::marker { color: #9ba2ad; }
+.guide-toc a { color: var(--accent); text-decoration: none; }
+.guide-toc a:hover { text-decoration: underline; }
 .markdown { color: #404855; font-size: 15px; line-height: 1.85; overflow-wrap: anywhere; }
 .markdown h1 { margin-top: 55px; font-size: 32px; }
 .markdown h2 { margin-top: 65px; padding-bottom: 12px; border-bottom: 1px solid var(--line); font-size: 28px; }

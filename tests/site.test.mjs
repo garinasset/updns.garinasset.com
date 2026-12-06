@@ -58,8 +58,8 @@ test("localized pages expose the site's theme color", async () => {
 
 test("page titles and footer use the Chinese organization name in both languages", async () => {
   for (const [locale, titles] of [
-    ["zh", [["", "道岔 DNS | updns"], ["/docs", "完整指南 | 道岔 DNS"], ["/docs/guide", "完整指南 | 道岔 DNS"], ["/blog", "博客 | 道岔 DNS"], ["/support", "技术支持 | 道岔 DNS"]]],
-    ["en", [["", "Turnout DNS | updns"], ["/docs", "Complete guide | Turnout DNS"], ["/docs/guide", "Complete guide | Turnout DNS"], ["/blog", "Blog | Turnout DNS"], ["/support", "Technical support | Turnout DNS"]]]
+    ["zh", [["", "道岔 DNS | updns"], ["/docs", "文档 | 道岔 DNS"], ["/docs/guide", "文档 | 道岔 DNS"], ["/blog", "博客 | 道岔 DNS"], ["/support", "技术支持 | 道岔 DNS"]]],
+    ["en", [["", "Turnout DNS | updns"], ["/docs", "Docs | Turnout DNS"], ["/docs/guide", "Docs | Turnout DNS"], ["/blog", "Blog | Turnout DNS"], ["/support", "Technical support | Turnout DNS"]]]
   ]) {
     for (const [path, title] of titles) {
       const html = await (await fetch(`${base}/${locale}${path}`)).text();
@@ -132,15 +132,49 @@ test("footer sitemap and support heading match the navigation", async () => {
 });
 
 test("guide snapshots and paid support are available in both languages", async () => {
-  for (const [locale, heading] of [["zh", "配置与技术细节"], ["en", "Configuration and Technical Details"]]) {
+  for (const [locale, title, heading] of [["zh", "文档", "配置与技术细节"], ["en", "Docs", "Configuration and Technical Details"]]) {
     const guide = await fetch(`${base}/${locale}/docs`);
     const html = await guide.text();
     assert.equal(guide.status, 200);
+    assert.ok(html.includes(`<h1 class="content-title">${title}</h1>`));
+    assert.ok(!html.includes("UPDNS / GUIDE"));
     assert.ok(html.includes(heading));
     assert.ok(html.includes("general.enabled"));
     const support = await fetch(`${base}/${locale}/support`);
     assert.equal(support.status, 200);
     assert.ok((await support.text()).includes("mailto:contact@garinasset.com"));
+  }
+});
+
+test("guide navigation includes every heading with its nesting level", async () => {
+  for (const locale of ["zh", "en"]) {
+    const html = await (await fetch(`${base}/${locale}/docs`)).text();
+    const article = html.match(/<article class="markdown">([\s\S]*?)<\/article>/)?.[1];
+    const aside = html.match(/<aside class="docs-aside guide-aside"[\s\S]*?<\/aside>/)?.[0];
+    const toc = html.match(/<nav class="guide-toc"[\s\S]*?<\/nav>/)?.[0];
+    assert.ok(article);
+    assert.ok(aside);
+    assert.ok(toc);
+
+    const articleHeadings = [...article.matchAll(/<h([1-6])\b[^>]*id="([^"]+)"/g)]
+      .map(([, level, id]) => [level, id]);
+    const navHeadings = [...aside.matchAll(/<a\b([^>]*)>(.*?)<\/a>/gs)]
+      .map(([, attributes]) => {
+        const level = attributes.match(/data-level="([1-6])"/)?.[1];
+        const id = attributes.match(/href="#([^"]+)"/)?.[1];
+        return level && id ? [level, id] : null;
+      })
+      .filter(Boolean);
+
+    assert.deepEqual(navHeadings, articleHeadings);
+    assert.deepEqual([...toc.matchAll(/<a\b[^>]*href="#([^"]+)"/g)].map(([, id]) => id), articleHeadings.map(([, id]) => id));
+    assert.ok(navHeadings.some(([level]) => level === "1"));
+    assert.ok(navHeadings.some(([level]) => level === "3"));
+    assert.ok(navHeadings.some(([level]) => level === "4"));
+    const rootHeading = aside.match(/<a\b[^>]*data-level="1"[^>]*>/)?.[0];
+    assert.ok(rootHeading);
+    assert.doesNotMatch(rootHeading, /aria-expanded=/);
+    assert.match(aside, /<a\b(?=[^>]*data-level="[2-6]")(?=[^>]*aria-expanded="true")(?=[^>]*aria-controls=)[^>]*>/);
   }
 });
 
@@ -198,9 +232,10 @@ test("homepage presents the requested Chinese feature descriptions", async () =>
 });
 
 test("installation instructions are on the homepage and documentation opens the complete guide", async () => {
-  for (const locale of ["zh", "en"]) {
+  for (const [locale, moreDocs] of [["zh", "阅读更多文档"], ["en", "Read more documentation"]]) {
     const home = await (await fetch(`${base}/${locale}`)).text();
     const docs = await (await fetch(`${base}/${locale}/docs`)).text();
+    assert.ok(home.includes(moreDocs));
     assert.ok(home.includes('href="#install"'));
     assert.ok(home.includes('id="install"'));
     assert.ok(home.includes("sha256sum /tmp/updns-public.pem"));

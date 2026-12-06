@@ -67,7 +67,25 @@ The **Enable** switch starts or stops updns and corresponds to `general.enabled`
 
 #### 2. Operation Mode and Port
 
-The mode is derived from the port; no separate UCI mode is saved. **Local DNS Server** uses 53, **dnsmasq Upstream** uses 153, and **Custom Port** accepts 1–65535 except 53 and 153. The port remains visible and is read-only in the first two modes. The default is 153.
+### Operation Mode
+
+When enabled and applied:
+
+- **Local DNS Server**: updns listens on 53; dnsmasq's `port` is set to `0`, and DHCPv4 option 6 announces the router IPv4 address on applicable networks. Configure IPv6 RA/DHCPv6 DNS announcements separately.
+- **dnsmasq Upstream**: updns listens on 153; dnsmasq uses its default port 53 and resolves requests using `127.0.0.1#153` and other configured upstreams.
+- **Custom Port**: updns cleans up recorded entries that can still be identified safely. A dnsmasq `port` other than the default 53 is removed and dnsmasq is restarted.
+
+updns records only upstream and option 6 entries it added; identical user-provided entries remain under user management. Disabling or switching modes cleans safely identifiable recorded entries and skips entries that were changed or cannot be identified safely. Disabling leaves dnsmasq on its current port. Direct `stop` is temporary and preserves managed configuration. An upgrade first cleans recorded entries and reapplies the current mode if enabled.
+
+Automatic integration requires one identifiable dnsmasq instance. Local mode additionally requires named DHCP sections on static interfaces with one unambiguous IPv4 address. With multiple dnsmasq instances, DHCP relay, or pending DHCP changes that conflict with integration or its dependencies, updns applies only its own configuration. Unrelated pending changes are preserved and integration proceeds. Port conflicts, conflicting option 6 settings, and unsupported configuration are reported in `logread -e updns`. LuCI uses its native save-and-apply flow; check the background service status after applying configuration. DNS may be briefly interrupted during changes.
+
+When applying the service fails, updns attempts to restore its dnsmasq/DHCP changes and boot enablement, while the applied updns configuration remains in place. After an interruption or power loss, check configuration and service status and restore them manually if necessary.
+
+When using **dnsmasq Upstream** mode, we recommend configuring the following dnsmasq options yourself as needed:
+
+- Set `cachesize='0'` to disable the dnsmasq cache and avoid duplicate caching with updns.
+- Set `noresolv='1'` to prevent dnsmasq from using resolver-file upstreams, reducing queries that bypass updns. Other upstreams, domain-specific rules, or local answers may still handle requests without updns.
+- To record full client IPv4 or IPv6 addresses in updns logs, consider setting `addsubnet='32,128'` according to your privacy needs. This setting supplies information for updns logging; it does not mean updns forwards client ECS upstream. Sending ECS upstream depends on whether the user configures custom ECS in the rule.
 
 #### 3. Use Local Resolv File
 
@@ -422,26 +440,6 @@ Alternatively, upload and install with [`deploy.sh`](../deploy.sh):
 For test/development environments, see [`scripts/build-openwrt.sh`](../scripts/build-openwrt.sh) and the deployment script. Releases should use an SDK matching the target firmware and be verified on OpenWrt hardware.
 
 The repository's `artifacts/` directory holds the latest successfully built and tested packages. Replace a component's old package only after its new package passes validation.
-
-### Operation Mode
-
-When enabled and applied:
-
-- **Local DNS Server**: updns listens on 53; dnsmasq's `port` is set to `0`, and DHCPv4 option 6 announces the router IPv4 address on applicable networks. Configure IPv6 RA/DHCPv6 DNS announcements separately.
-- **dnsmasq Upstream**: updns listens on 153; dnsmasq uses its default port 53 and resolves requests using `127.0.0.1#153` and other configured upstreams.
-- **Custom Port**: updns cleans up recorded entries that can still be identified safely. A dnsmasq `port` other than the default 53 is removed and dnsmasq is restarted.
-
-updns records only upstream and option 6 entries it added; identical user-provided entries remain under user management. Disabling or switching modes cleans safely identifiable recorded entries and skips entries that were changed or cannot be identified safely. Disabling leaves dnsmasq on its current port. Direct `stop` is temporary and preserves managed configuration. An upgrade first cleans recorded entries and reapplies the current mode if enabled.
-
-Automatic integration requires one identifiable dnsmasq instance. Local mode additionally requires named DHCP sections on static interfaces with one unambiguous IPv4 address. With multiple dnsmasq instances, DHCP relay, or pending DHCP changes that conflict with integration or its dependencies, updns applies only its own configuration. Unrelated pending changes are preserved and integration proceeds. Port conflicts, conflicting option 6 settings, and unsupported configuration are reported in `logread -e updns`. LuCI uses its native save-and-apply flow; check the background service status after applying configuration. DNS may be briefly interrupted during changes.
-
-When applying the service fails, updns attempts to restore its dnsmasq/DHCP changes and boot enablement, while the applied updns configuration remains in place. After an interruption or power loss, check configuration and service status and restore them manually if necessary.
-
-When using **dnsmasq Upstream** mode, we recommend configuring the following dnsmasq options yourself as needed:
-
-- Set `cachesize='0'` to disable the dnsmasq cache and avoid duplicate caching with updns.
-- Set `noresolv='1'` to prevent dnsmasq from using resolver-file upstreams, reducing queries that bypass updns. Other upstreams, domain-specific rules, or local answers may still handle requests without updns.
-- To record full client IPv4 or IPv6 addresses in updns logs, consider setting `addsubnet='32,128'` according to your privacy needs. This setting supplies information for updns logging; it does not mean updns forwards client ECS upstream. Sending ECS upstream depends on whether the user configures custom ECS in the rule.
 
 ## Troubleshooting
 
