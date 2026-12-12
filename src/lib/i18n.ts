@@ -54,10 +54,10 @@ export const copy = {
       ["灵活的拦截与地址族控制", "支持 NXDOMAIN 和 Zero-IP 拦截方式，并可按规则独立控制 IPv4（A）与 IPv6（AAAA）记录的返回。"]
     ],
     docsEyebrow: "文档 / 起步", docsHeading: "从安装到理解，\n每一步都有据可依。",
-    docsIntro: "开始之前，请确认设备运行 OpenWrt 25.12。官方预编译 APK 目前仅面向该系列及其可用架构。",
-    installLabel: "开始使用", installTitle: "安装道岔 DNS", installIntro: "在 OpenWrt 25.12 上，通过已签名的软件源安装。执行前请独立核对公钥指纹；请勿使用 --allow-untrusted。",
+    docsIntro: "开始前，请确认设备已运行 OpenWrt 25.12 或更高版本。官方预编译 APK 从 OpenWrt 25.12 起提供支持。",
+    installLabel: "开始使用", installTitle: "安装道岔 DNS", installIntro: "在 OpenWrt 25.12 或更高版本，通过已签名的软件源安装。执行前请独立核对公钥指纹；请勿使用 --allow-untrusted。",
     verify: "确认 SHA-256 与上方预期值完全一致后，再继续安装：",
-    afterInstall: "安装后，在 LuCI 的「服务 → 道岔 DNS」启用并保存应用。新安装默认未启用，默认监听 UDP/TCP 153 端口。按需求选择独立运行或作为 dnsmasq 上游，切换前请备份配置、确认端口和现有 DNS 服务。",
+    afterInstall: "安装后，在 LuCI 的「服务 → 道岔 DNS」启用并保存应用。新安装默认未启用，按需求选择本地 DNS 服务器或作为 dnsmasq 上游等。",
     readFull: "阅读更多文档", docsCards: [
       ["配置与规则", "了解上游、域名列表、规则优先级和缓存行为。"],
       ["运行模式", "选择独立 DNS 或 dnsmasq 上游，并了解对应配置。"],
@@ -121,10 +121,10 @@ export const copy = {
       ["Flexible blocking and address family control", "Use NXDOMAIN or Zero-IP blocking and independently control returned IPv4 (A) and IPv6 (AAAA) records by rule."]
     ],
     docsEyebrow: "DOCS / GETTING STARTED", docsHeading: "From installation to insight,\nevery step explained.",
-    docsIntro: "Before you start, check that your device runs OpenWrt 25.12. Official prebuilt APKs currently target that release series and available architectures.",
-    installLabel: "GET STARTED", installTitle: "Install Turnout DNS", installIntro: "On OpenWrt 25.12, install from the signed package feed. Independently verify the public-key fingerprint before proceeding; do not use --allow-untrusted.",
+    docsIntro: "Before you start, make sure your device is running OpenWrt 25.12 or later. Official prebuilt APK packages are available starting with OpenWrt 25.12.",
+    installLabel: "GET STARTED", installTitle: "Install Turnout DNS", installIntro: "On OpenWrt 25.12 or later, install from the signed package feed. Independently verify the public-key fingerprint before proceeding; do not use --allow-untrusted.",
     verify: "Only continue after confirming the SHA-256 matches the expected value above:",
-    afterInstall: "After installation, enable and save/apply the service under Services → Turnout DNS in LuCI. Fresh installs are disabled by default and listen on UDP/TCP port 153. Choose standalone or dnsmasq-upstream operation; back up configuration and check existing DNS services and ports before switching.",
+    afterInstall: "After installation, enable and save/apply the service under Services → Turnout DNS in LuCI. A new installation is disabled by default. Choose a local DNS server or dnsmasq-upstream operation as needed.",
     readFull: "Read more documentation", docsCards: [
       ["Configuration & rules", "Understand upstreams, domain lists, rule order, and cache behavior."],
       ["Operating modes", "Choose between standalone DNS and a dnsmasq upstream."],
