@@ -6,10 +6,10 @@ const keyCommand = `wget -O /tmp/updns-public.pem https://downloads.garinasset.c
 sha256sum /tmp/updns-public.pem`;
 const fingerprint = "27ffe5d333a95b10c81de1279078036a00a4d169741a1f26c5e4e98e539aeb4e";
 const installCommand = `cp /tmp/updns-public.pem /etc/apk/keys/updns.pem
+
 . /etc/openwrt_release
-RELEASE="\${DISTRIB_RELEASE%.*}"
-ARCH="$DISTRIB_ARCH"
-echo "https://downloads.garinasset.com/updns/openwrt/\${RELEASE}/\${ARCH}/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
+echo "https://downloads.garinasset.com/updns/openwrt/${DISTRIB_RELEASE%.*}/${DISTRIB_ARCH}/packages.adb" >> /etc/apk/repositories.d/customfeeds.list
+
 apk update
 apk add updns luci-app-updns luci-i18n-updns-zh-cn`;
 
